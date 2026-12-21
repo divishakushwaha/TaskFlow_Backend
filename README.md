@@ -1,3 +1,5 @@
+![CI](https://github.com/divishakushwaha/TaskFlow_Backend/actions/workflows/ci.yml/badge.svg)
+
 # TaskFlow - Stage 3 (users, JWT auth, task ownership)
 
 Before the first run, clear old tasks (they have no owner):
