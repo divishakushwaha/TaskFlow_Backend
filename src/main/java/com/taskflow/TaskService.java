@@ -21,10 +21,8 @@ public class TaskService {
         return repository.findByUserIdOrderByIdAsc(userId);
     }
 
-    // The ownership rule lives here: a task that exists but belongs to someone else
-    // is reported as "not found", so we never reveal that it exists.
     public Task findById(Long userId, Long id) {
-        return repository.findByIdAndUserId(id, userId)
+        return repository.findByIdAndUserId(id,userId) //change
                 .orElseThrow(() -> new TaskNotFoundException(id));
     }
 

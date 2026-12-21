@@ -1,5 +1,8 @@
 package com.taskflow;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -10,7 +13,14 @@ import java.util.List;
 @RequestMapping("/api/tasks")
 public class TaskController {
 
-    public record TaskRequest(String title, String description) {
+    // The description limit matches the database column (varchar 255).
+    public record TaskRequest(
+            @NotBlank(message = "Title is required")
+            @Size(max = 100, message = "Title must be at most 100 characters")
+            String title,
+
+            @Size(max = 255, message = "Description must be at most 255 characters")
+            String description) {
     }
 
     private final TaskService service;
@@ -21,7 +31,7 @@ public class TaskController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Task create(@AuthenticationPrincipal Long userId, @RequestBody TaskRequest request) {
+    public Task create(@AuthenticationPrincipal Long userId, @Valid @RequestBody TaskRequest request) {
         return service.create(userId, request.title(), request.description());
     }
 
@@ -37,7 +47,7 @@ public class TaskController {
 
     @PutMapping("/{id}")
     public Task update(@AuthenticationPrincipal Long userId, @PathVariable Long id,
-                       @RequestBody TaskRequest request) {
+                       @Valid @RequestBody TaskRequest request) {
         return service.update(userId, id, request.title(), request.description());
     }
 
