@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -25,8 +26,21 @@ public class TaskController {
 
     private final TaskService service;
 
-    public TaskController(TaskService service) {
+    private final SearchService searchService;
+
+    public TaskController(TaskService service, SearchService searchService) {
         this.service = service;
+        this.searchService = searchService;
+    }
+
+    @GetMapping("/search")
+    public SearchService.SearchResponse search(@AuthenticationPrincipal Long userId,
+                                               @RequestParam("q") String query) {
+        if (query.isBlank() || query.length() > 200) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Search text must be 1 to 200 characters");
+        }
+        return searchService.search(userId, query.trim());
     }
 
     @PostMapping

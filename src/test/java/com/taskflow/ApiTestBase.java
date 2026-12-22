@@ -6,21 +6,45 @@ import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.utility.DockerImageName;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Map;
 
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Starts the whole app (real controllers, security filter, JPA) against an in-memory database,
-// and sends real HTTP-style requests through it.
+// Starts the whole app against a real PostgreSQL (with pgvector) in a throwaway Docker container.
+// Only the embedding API is faked, so tests are free, fast and predictable.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@Import(ApiTestBase.Database.class)
 abstract class ApiTestBase {
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class Database {
+        @Bean
+        @ServiceConnection
+        PostgreSQLContainer<?> postgres() {
+            return new PostgreSQLContainer<>(DockerImageName.parse("pgvector/pgvector:pg15")
+                    .asCompatibleSubstituteFor("postgres"));
+        }
+    }
+
+    @MockBean
+    protected EmbeddingClient embeddingClient;
 
     protected static final String PASSWORD = "password123";
 
@@ -40,6 +64,19 @@ abstract class ApiTestBase {
     void cleanDatabase() {
         taskRepository.deleteAll();
         userRepository.deleteAll();
+        useFakeEmbeddings();
+    }
+
+    // A tiny "model" with three topics: study, family and everything else.
+    protected void useFakeEmbeddings() {
+        doAnswer(call -> {
+            String text = call.<String>getArgument(0).toLowerCase();
+            float[] vector = new float[768];
+            boolean study = text.contains("graph") || text.contains("exam");
+            boolean family = text.contains("mom") || text.contains("family");
+            vector[study ? 0 : family ? 1 : 2] = 1f;
+            return vector;
+        }).when(embeddingClient).embed(anyString(), anyBoolean());
     }
 
     protected String json(Object value) throws JsonProcessingException {
