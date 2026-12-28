@@ -1,4 +1,4 @@
-[CI](https://github.com/divishakushwaha/TaskFlow_Backend/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/divishakushwaha/TaskFlow_Backend/actions/workflows/WORKFLOW_FILE.yml/badge.svg?branch=main)](https://github.com/divishakushwaha/TaskFlow_Backend/actions/workflows/WORKFLOW_FILE.yml)
  
 # TaskFlow Backend
  
