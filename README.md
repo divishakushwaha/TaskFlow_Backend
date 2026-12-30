@@ -2,20 +2,15 @@
  
 # TaskFlow Backend
  
-A backend for a to-do app. Users sign up, log in and manage their own tasks. They can also search tasks by meaning, not just by exact words.
- 
+A task management backend that allows users to sign up, log in, and securely manage their own tasks. It also features **AI-powered semantic search**, allowing users to find tasks based on meaning and context rather than relying on exact keyword matches.
+
 **Live demo:** https://taskflow-backend-0d1e.onrender.com
-This is an API, so there is no web page. It runs on a free server, so the first request can take about a minute.
- 
-**Built with:** Java 21, Spring Boot, PostgreSQL with pgvector, Google Gemini embeddings, JWT, Docker, GitHub Actions. The app is hosted on Render and the database on Neon.
- 
-## What it does
- 
-- Sign up and log in. Passwords are stored as BCrypt hashes, never as plain text.
-- Create, view, edit, complete and delete tasks.
-- Each user can only see and change their own tasks.
-- Search tasks by meaning.
-- Bad input gets a clear error message.
+
+The application is deployed on Render's free tier, so the first request after a period of inactivity may take around a minute to load.
+
+**Tech stack:** Java 21 · Spring Boot · PostgreSQL · pgvector · Google Gemini Embeddings · JWT · Docker · GitHub Actions
+
+**Deployment:** Backend hosted on Render; database hosted on Neon.
  
 ## Run it on your computer
  
