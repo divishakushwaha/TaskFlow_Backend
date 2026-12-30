@@ -12,6 +12,8 @@ RUN useradd -r -u 1001 appuser
 COPY --from=build /app/target/*.jar app.jar
 USER appuser
 EXPOSE 8080
+COPY src ./src
+COPY index.html ./src/main/resources/static/index.html
 
 # Conservative memory settings so the app fits in a small (about 512 MB) free-tier container
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=60", "-XX:+UseSerialGC", "-jar", "app.jar"]
